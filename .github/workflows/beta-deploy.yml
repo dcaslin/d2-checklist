@@ -39,18 +39,21 @@ jobs:
     - name: Deploy via rsync
       env:
         SSH_KEY: ${{ secrets.BETA_SSH }}
+        # Pinned host keys for the deploy server(s); generated with ssh-keyscan.
+        KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
       run: |
         mkdir -p ~/.ssh
         echo "$SSH_KEY" > ~/.ssh/deploy_key
         chmod 600 ~/.ssh/deploy_key
+        echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
         # Two-phase deploy, same as deploy.yml: upload assets first so clients
         # never see the new index.html before the files it references exist.
         rsync -avz --exclude=index.html \
-          -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -p ${{ secrets.BETA_PORT }}" \
+          -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.BETA_PORT }}" \
           ./dist/browser/ \
-          ${{ secrets.BETA_UID }}@${{ secrets.BETA_HOST }}:/home/${{ secrets.BETA_UID }}/d2checklist-beta/
+          ${{ secrets.BETA_UID }}@${{ secrets.BETA_HOST }}:d2checklist-beta/
         rsync -avz --delete \
-          -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -p ${{ secrets.BETA_PORT }}" \
+          -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.BETA_PORT }}" \
           ./dist/browser/ \
-          ${{ secrets.BETA_UID }}@${{ secrets.BETA_HOST }}:/home/${{ secrets.BETA_UID }}/d2checklist-beta/
+          ${{ secrets.BETA_UID }}@${{ secrets.BETA_HOST }}:d2checklist-beta/
         rm -f ~/.ssh/deploy_key
