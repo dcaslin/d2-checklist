@@ -89,6 +89,13 @@ import { TriumphParserService } from './triumph-parser.service';
 import { MilestoneParserService } from './milestone-parser.service';
 import { HistoryParserService } from './history-parser.service';
 
+// Checklist entries that exist in the manifest but nobody can complete; hidden so
+// finished players see a full count.
+const UNOBTAINABLE_CHECKLIST_ENTRIES = new Set<string>([
+    // Paracausal Geometry #9: false for every profile; the matching triumph
+    // (2566994971) caps at 11 of the checklist's 12 entries
+    '2629501342',
+]);
 
 @Injectable({ providedIn: 'root' })
 export class ParseService {
@@ -625,6 +632,7 @@ export class ParseService {
                 const checkListItems: ChecklistItem[] = [];
                 let hasDescs = false;
                 for (const entry of desc.entries) {
+                    if (UNOBTAINABLE_CHECKLIST_ENTRIES.has(String(entry.hash))) { continue; }
                     const hash = entry.hash;
                     const name = entry.displayProperties.name;
                     const checked = vals[entry.hash];
